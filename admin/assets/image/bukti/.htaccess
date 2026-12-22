@@ -1,0 +1,15 @@
+# MATIKAN EKSEKUSI PHP (ANTI WEBSHELL)
+php_flag engine off
+
+RemoveHandler .php .phtml .php3 .php4 .php5
+RemoveType .php .phtml .php3 .php4 .php5
+
+# Blokir akses langsung ke file berbahaya
+<FilesMatch "\.(php|php5|php7|phtml|cgi|pl|sh)$">
+    deny from all
+</FilesMatch>
+
+# Izinkan hanya gambar
+<FilesMatch "\.(jpg|jpeg|png|gif)$">
+    Allow from all
+</FilesMatch>

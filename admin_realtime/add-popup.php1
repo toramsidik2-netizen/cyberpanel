@@ -1,0 +1,80 @@
+<?php
+session_start();
+include("../fungsi/koneksi.php");
+
+$admin_username = $_SESSION['admin_username'];
+
+$queryWebsite = mysqli_query($koneksi, "SELECT * FROM website");
+if ($rowWebsite = mysqli_fetch_assoc($queryWebsite)) {
+    $alamat_websitePanel = $rowWebsite['WebUrlPanel'];
+}
+
+$users = $admin_username;
+$date = date('Y-m-d');
+$kode = date('YdmHis');
+$tipe_gambar = array('image/jpg', 'image/jpeg', 'image/bmp', 'image/x-png', 'image/png', 'image/webp');
+$gbr = $_FILES['image']['name'];
+$ukuran = $_FILES['image']['size'];
+$tipe = $_FILES['image']['type'];
+$error = $_FILES['image']['error'];
+$explode = explode('.', $gbr);
+$extensi = $explode[count($explode) - 1];
+$newname = 'popup_image_' . $users . '_' . $kode . '.' . $extensi;
+$upload_dir = "../situsnaga77.site/assets/image/popup/";
+
+// Cek apakah folder tujuan ada, jika tidak, buat foldernya
+if (!file_exists($upload_dir)) {
+    mkdir($upload_dir, 0777, true); // Membuat direktori jika belum ada
+}
+
+if (isset($_POST['submit'])) {
+    $posisi = $_POST['posisi'];
+    $gbr = $_FILES['image']['name'];
+    $ukuran = $_FILES['image']['size'];
+    $tipe = $_FILES['image']['type'];
+    $error = $_FILES['image']['error'];
+
+    // Ekstensi file
+    $explode = explode('.', $gbr);
+    $extensi = $explode[count($explode) - 1];
+    $newname = 'popup_image_' . $admin_username . '_' . date('YdmHis') . '.' . $extensi;
+
+    if ($gbr !== "" && $error == 0) {
+        if (in_array(strtolower($tipe), $tipe_gambar)) {
+            // Pindahkan file ke direktori tujuan
+            if (move_uploaded_file($_FILES['image']['tmp_name'], $upload_dir . $newname)) {
+                // Jika file sudah berhasil dipindahkan
+                if (file_exists($upload_dir . $newname)) {
+                    // Simpan ke database
+                    $query = mysqli_query($koneksi, "INSERT INTO `popup_image` (`image`, `posisi`) VALUES ('$newname', '$posisi')");
+                    if ($query) {
+                        header('Location: ' . $alamat_websitePanel . '/admin/Popup-Setting?do=add&notif=1');
+                        exit();
+                    } else {
+                        header('Location: ' . $alamat_websitePanel . '/admin/Popup-Setting?do=add&notif=2');
+                        exit();
+                    }
+                } else {
+                    echo 'File upload failed! File not found after upload.';
+                }
+            } else {
+                // Menangani kegagalan dalam memindahkan file
+                echo 'Error moving uploaded file. Check folder permissions or try again.';
+            }
+        } else {
+            // Jika tipe file tidak valid
+            header('Location: ' . $alamat_websitePanel . '/admin/Popup-Setting?do=add&notif=3');
+            exit();
+        }
+    } else {
+        // Jika tidak ada gambar yang diupload
+        $query = mysqli_query($koneksi, "INSERT INTO `popup_image` (`image`, `posisi`) VALUES ('no-photo.jpg', '$posisi')");
+        if ($query) {
+            header('Location: ' . $alamat_websitePanel . '/admin/Popup-Setting?do=add&notif=1');
+            exit();
+        } else {
+            header('Location: ' . $alamat_websitePanel . '/admin/Popup-Setting?do=add&notif=2');
+            exit();
+        }
+    }
+}

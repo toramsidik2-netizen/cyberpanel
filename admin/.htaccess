@@ -1,0 +1,43 @@
+RewriteEngine On
+
+# URL Rewriting Rules
+RewriteRule ^home$ index.php [L,NC]
+RewriteRule ^Depo-Monitor$ dp_monitor.php [L,NC]
+RewriteRule ^Wd-Monitor$ wd_monitor.php [L,NC]
+RewriteRule ^Depo-History$ dp_history.php [L,NC]
+RewriteRule ^Withdraw-History$ wd_history.php [L,NC]
+RewriteRule ^Promotion$ promo.php [L,NC]
+RewriteRule ^contactus$ contactus.php [L,NC]
+RewriteRule ^Dashboard$ Dashboard.php [L,NC]
+RewriteRule ^Web-Setting$ web_setting.php [L,NC]
+RewriteRule ^Bank-List$ bank_list.php [L,NC]
+RewriteRule ^Manual-Depo$ manual_dp.php [L,NC]
+RewriteRule ^Manual-Withdraw$ manual_wd.php [L,NC]
+RewriteRule ^Logout$ logout.php [L,NC]
+RewriteRule ^Member-List$ member_list.php [L,NC]
+RewriteRule ^Member-Detail$ member_detail.php [L,NC]
+RewriteRule ^Member-WinLose$ member_winlose.php [L,NC]
+RewriteRule ^Member-WinLose-Provider$ member_winlose_provider.php [L,NC]
+RewriteRule ^Provider-Win-Lose$ provider_winlose.php [L,NC]
+RewriteRule ^Member-Transfer$ member_transfer.php [L,NC]
+RewriteRule ^Rebet$ rebet_monitor.php [L,NC]
+RewriteRule ^googlesheet$ google_sheet.php [L,NC]
+RewriteRule ^User-Manage$ user_manage.php [L,NC]
+RewriteRule ^Rebet-History$ rebet_history.php [L,NC]
+RewriteRule ^Api-Transaksi$ api_transaksi.php [L,NC]
+RewriteRule ^Bank-Footer$ bank_footer.php [L,NC]
+RewriteRule ^Login$ login.php [L,NC]
+RewriteRule ^Provider-Settings$ provider_settings.php [L,NC]
+RewriteRule ^Room-Player$ room_player.php [L,NC]
+RewriteRule ^EPayment-Monitor$ dp_monitor_epayment.php [L,NC]
+RewriteRule ^Call-Manage$ call_manage.php [L,NC]
+RewriteRule ^Popup-Setting$ popup_image.php [L,NC]
+RewriteRule ^Payment-Manage$ payment_manage.php [L,NC]
+RewriteRule ^Provider-Settings$ provider_settings.php [L,NC]
+RewriteRule ^Banner-Manage$ banner_setting.php [L,NC]
+
+Options -Indexes
+<FilesMatch "\.(zip|sql|bak|env|ini|sh|txt)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
