@@ -200,7 +200,6 @@ if ($daily_total_Nominal_wd->num_rows > 0) {
 <head>
   <?php echo $websiteMetaHeader; ?>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-</head>
 
 <style>
   /* Semua tombol btn-custom */
@@ -489,17 +488,17 @@ if ($daily_total_Nominal_wd->num_rows > 0) {
     opacity: 1;
   }
 </style>
+<link rel="stylesheet" href="assets/css/admin-modern.css?v=1">
 
-<body style="word-wrap: break-word; white-space: nowrap;">
-  <a href="Dashboard">
-    <div class="sidebar close">
-  </a>
+</head>
+<body>
+  <aside class="sidebar" id="adminSidebar">
   <div class="logo-details">
     <img src="../assets/img/cyberpanel.png" alt="Logo">
     <?php echo '<span class="logo_name">CYBER PANEL</span>'; ?>
   </div>
 
-  <?php echo '<div class="announcement" style="color: white; background-color: black; font-size: 15px;"><marquee>SELAMAT DATANG DI CYBER PANEL ' . $admin_name . '</marquee></div>'  ?>
+  <div class="announcement"><span class="announcement-dot"></span><span>Selamat datang, <?php echo htmlspecialchars($admin_name ?? 'Admin', ENT_QUOTES, 'UTF-8'); ?></span></div>
   <ul class="nav-links">
     <li>
       <div class="iocn-link">
@@ -672,137 +671,94 @@ if ($daily_total_Nominal_wd->num_rows > 0) {
       </ul>
     </li>
   </ul>
-  </div>
-
-  <section class="home-section">
-    <div class="home-content" style="border-bottom: 1px solid black;">
-      <div class="d-flex justify-content-between align-items-center">
-        <i class='bx bx-menu'></i>
-        <ul class="nav">
-          <li class="nav-item d-none d-sm-block">
-            <div class="btn-group group-top m-1">
-              <!-- Username -->
-              <div class="btn btn-primary btn-custom">
-                <i class="zmdi zmdi-account"></i>
-                <span>Username: <?php echo $admin_name; ?></span>
-              </div>
-
-              <!-- Deposit -->
-              <div class="btn btn-primary btn-custom" onclick="window.location.href='Depo-Monitor';">
-                <span>Dp: <a style="color:white;" id="tpdp"></a></span>
-              </div>
-
-              <!-- Withdrawal -->
-              <div class="btn btn-primary btn-custom" onclick="window.location.href='Wd-Monitor';">
-                <span>Wd: <a style="color:white;" id="tpwd"></a></span>
-              </div>
-
-              <!-- Balance -->
-              <div class="btn btn-primary btn-custom" title="Credit Used">
-                <i class="fa fa-usd"></i>
-                <span>Balance: <a style="color:white;"><span id="coin"></span></a></span>
-              </div>
-
-              <!-- Refresh Button -->
-              <a href="" class="btn btn-primary btn-custom" title="Refresh Balance" id="buttonRefresh">
-                <i class="fas fa-sync"></i>
-              </a>
-            </div>
-          </li>
-        </ul>
+  </aside>
+  <main class="home-section">
+    <header class="home-content">
+      <div class="topbar-main">
+        <button class="sidebar-toggle" type="button" aria-label="Buka atau tutup menu" aria-controls="adminSidebar"><i class='bx bx-menu'></i></button>
+        <div class="topbar-brand"><span class="topbar-eyebrow">ADMINISTRATOR</span><strong>Panel Kontrol</strong></div>
+        <div class="topbar-spacer"></div>
+        <div class="topbar-status">
+          <div class="status-chip admin-chip"><i class="zmdi zmdi-account"></i><span><?php echo htmlspecialchars($admin_name ?? 'Admin', ENT_QUOTES, 'UTF-8'); ?></span></div>
+          <a class="status-chip transaction-chip" href="Depo-Monitor"><span class="status-label">Deposit</span><strong id="tpdp">0</strong></a>
+          <a class="status-chip transaction-chip" href="Wd-Monitor"><span class="status-label">Withdraw</span><strong id="tpwd">0</strong></a>
+          <div class="status-chip balance-chip" title="Saldo panel"><span class="status-label">Saldo</span><strong id="coin">Memuat...</strong></div>
+          <button class="refresh-button" type="button" title="Perbarui saldo" id="buttonRefresh"><i class="fas fa-sync"></i></button>
+          <a class="logout-link" href="logout.php"><i class="fas fa-sign-out-alt"></i><span>Keluar</span></a>
+        </div>
       </div>
-
-      <div class="logout-btn" style="margin-left: auto; margin-right: 0px;">
-        <a href="logout.php">
-          <button type="button" id="logout" class="btn btn-danger waves-effect waves-light m-1">
-            <i class="fas fa-sign-out-alt"></i> Log Out
-          </button>
-        </a>
-      </div>
-    </div>
-
+    </header>
     <audio id="sound" src="../coin.mp3"></audio>
 
     <script>
       document.addEventListener("DOMContentLoaded", function() {
-        // Ambil elemen link dashboard
         const dashboardLink = document.getElementById("dashboardLink");
-
-        // Tambahkan event listener untuk menangani klik
-        dashboardLink.addEventListener("click", function(event) {
+        if (dashboardLink) dashboardLink.addEventListener("click", function(event) {
           event.preventDefault();
           window.location.href = "Dashboard";
         });
-      });
 
-      $(document).ready(function() {
-        const sound = document.getElementById('sound');
-        const updateInterval = 60000; // Interval pembaruan data dalam milidetik
-        let lastUpdateDepo = 0; // Waktu terakhir data form deposito diperbarui
-        let lastUpdateWd = 0; // Waktu terakhir data form withdraw diperbarui
+        const sidebar = document.getElementById("adminSidebar");
+        const toggle = document.querySelector(".sidebar-toggle");
+        if (toggle && sidebar) toggle.addEventListener("click", function() {
+          if (window.matchMedia("(max-width: 900px)").matches) sidebar.classList.toggle("mobile-open");
+          else sidebar.classList.toggle("close");
+        });
+        document.addEventListener("click", function(event) {
+          if (sidebar && sidebar.classList.contains("mobile-open") && !sidebar.contains(event.target) && !event.target.closest(".sidebar-toggle")) sidebar.classList.remove("mobile-open");
+        });
 
-        // Fungsi untuk mengambil data dari realtime_coin.php
-        function getData() {
-          $.get('../admin_realtime/realtime_coin.php', function(response) {
-            const formattedCoin = formatRupiah(response);
-            $('#coin').text(formattedCoin);
+        document.querySelectorAll(".nav-links .iocn-link").forEach(function(item) {
+          item.addEventListener("click", function(event) {
+            const parent = item.parentElement;
+            if (item.querySelector("#dashboardLink")) return;
+            if (event.target.closest("a")) event.preventDefault();
+            document.querySelectorAll(".nav-links > li.showMenu").forEach(function(openItem) {
+              if (openItem !== parent) openItem.classList.remove("showMenu");
+            });
+            parent.classList.toggle("showMenu");
           });
-        }
+        });
 
-        // Memformat nilai nominal sebagai Rupiah
-        function formatRupiah(nominal) {
-          let rupiah = '';
-          const numberString = nominal.toString();
-          const sisa = numberString.length % 3;
-          const thousandsSeparator = '.';
-
-          for (let i = 0; i < numberString.length; i++) {
-            rupiah += numberString[i];
-            if (i < numberString.length - 1 && (i + 1) % 3 === sisa) {
-              rupiah += thousandsSeparator;
-            }
+        const currentPath = window.location.pathname.toLowerCase();
+        document.querySelectorAll(".nav-links .sub-menu a[href]").forEach(function(link) {
+          const target = link.getAttribute("href").toLowerCase();
+          if (target && currentPath.includes(target.replace(/\.php$/, ""))) {
+            link.classList.add("current-page");
+            const parentMenu = link.closest(".nav-links > li");
+            if (parentMenu) parentMenu.classList.add("showMenu");
           }
-          return 'Rp ' + rupiah;
+        });
+
+        const sound = document.getElementById("sound");
+        let lastUpdateDepo = 0;
+        let lastUpdateWd = 0;
+        function formatRupiah(value) {
+          const digits = String(value == null ? "0" : value).replace(/[^0-9-]/g, "");
+          return "Rp " + (digits || "0").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
-
-        // Fungsi untuk memperbarui jumlah deposito
-        function updateDataCountDepo() {
-          $.get('../admin_realtime/realtime_formdepo.php', function(response) {
+        function loadBalance() {
+          if (window.jQuery) $.get("../admin_realtime/realtime_coin.php", function(response) { $("#coin").text(formatRupiah(response)); });
+        }
+        function updateCount(url, selector, lastKey) {
+          if (!window.jQuery) return;
+          $.get(url, function(response) {
             const count = response.length;
-            $('#tpdp').text(count);
-
-            if (count > 0 && Date.now() - lastUpdateDepo >= updateInterval) {
-              sound.play();
-              lastUpdateDepo = Date.now();
+            $(selector).text(count);
+            if (count > 0 && Date.now() - lastKey.value >= 60000) {
+              if (sound) sound.play().catch(function() {});
+              lastKey.value = Date.now();
             }
-
-            localStorage.setItem('dataCountDepo', count);
           });
         }
-
-        // Fungsi untuk memperbarui jumlah withdraw
-        function updateDataCountWd() {
-          $.get('../admin_realtime/realtime_formwd.php', function(response) {
-            const count = response.length;
-            $('#tpwd').text(count);
-
-            if (count > 0 && Date.now() - lastUpdateWd >= updateInterval) {
-              sound.play();
-              lastUpdateWd = Date.now();
-            }
-
-            localStorage.setItem('dataCountWd', count);
-          });
+        function refreshRealtime() {
+          loadBalance();
+          updateCount("../admin_realtime/realtime_formdepo.php", "#tpdp", { get value() { return lastUpdateDepo; }, set value(value) { lastUpdateDepo = value; } });
+          updateCount("../admin_realtime/realtime_formwd.php", "#tpwd", { get value() { return lastUpdateWd; }, set value(value) { lastUpdateWd = value; } });
         }
-
-        // Memanggil fungsi saat halaman pertama kali dimuat
-        getData();
-        updateDataCountDepo();
-        updateDataCountWd();
-
-        // Mengatur interval untuk memperbarui data setiap 1 detik
-        setInterval(getData, 10000);
-        setInterval(updateDataCountDepo, 10000);
-        setInterval(updateDataCountWd, 10000);
+        refreshRealtime();
+        window.setInterval(refreshRealtime, 10000);
+        const refreshButton = document.getElementById("buttonRefresh");
+        if (refreshButton) refreshButton.addEventListener("click", loadBalance);
       });
     </script>

@@ -347,7 +347,6 @@ include("../fungsi/koneksi.php");
   </table>
 </div>
 
-<script src="../admin/assets/js/sidebar.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
@@ -914,3 +913,4 @@ include("../fungsi/koneksi.php");
     if (e.target.tagName !== 'INPUT') endPicker.open();
   });
 </script>
+</main>

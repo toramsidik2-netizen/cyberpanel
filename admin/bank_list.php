@@ -626,7 +626,6 @@ include("../fungsi/koneksi.php");
   </div>
 </div>
 
-<script src="../admin/assets/js/sidebar.js"></script>
 
 <script>
   function fetchData() {
@@ -1213,3 +1212,4 @@ include("../fungsi/koneksi.php");
     });
   }
 </script>
+</main>

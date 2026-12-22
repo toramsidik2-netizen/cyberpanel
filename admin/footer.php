@@ -1,5 +1,5 @@
+</main>
 <script>
-    // Fungsi untuk menjalankan AJAX dan memanggil skrip Bet_History.php setiap 30 detik
     function runBetHistoryScript() {
         // Membuat objek XMLHttpRequest
         var xhr = new XMLHttpRequest();
